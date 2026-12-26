@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import api from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 
-type Audience = 'all' | 'artisan' | 'customer';
+type Audience = 'all' | 'artisan' | 'customer' | 'incomplete';
 
 interface Announcement {
   _id: string;
@@ -20,13 +20,19 @@ const AUDIENCES: { value: Audience; label: string; icon: string; desc: string }[
   { value: 'all',      label: 'Everyone',  icon: 'groups',    desc: 'All users (artisans + customers)' },
   { value: 'artisan',  label: 'Artisans',  icon: 'handyman',  desc: 'Only artisan accounts' },
   { value: 'customer', label: 'Customers', icon: 'person',    desc: 'Only customer accounts' },
+  { value: 'incomplete', label: 'Incomplete', icon: 'person_alert', desc: 'Artisans who haven\'t finished their profile' },
 ];
+
+const INCOMPLETE_TITLE = 'Your FixNG profile is incomplete';
+const INCOMPLETE_BODY = 'Customers can\'t see you yet because your profile isn\'t finished. It only takes a few minutes: open FixNG, add what\'s missing (photo, skills, location, and your ID and video, which you can skip), and start receiving job requests.';
 
 export default function AdminAnnouncementsPage() {
   const [title,    setTitle]    = useState('');
   const [body,     setBody]     = useState('');
   const [audience, setAudience] = useState<Audience>('all');
   const [sending,  setSending]  = useState(false);
+  const [alsoEmail, setAlsoEmail] = useState(true);
+  const [incomplete, setIncomplete] = useState<{ total: number; emailable: number } | null>(null);
   const [history,  setHistory]  = useState<Announcement[]>([]);
   const [histLoad, setHistLoad] = useState(true);
   const [deleting, setDeleting] = useState<string | null>(null);
@@ -47,13 +53,35 @@ export default function AdminAnnouncementsPage() {
 
   useEffect(() => { loadHistory(); }, []);
 
+  // Count of hidden (incomplete) artisans, shown on the Incomplete tile
+  useEffect(() => {
+    api.get('/api/admin/artisans/incomplete')
+      .then((r) => setIncomplete({ total: r.data?.total ?? 0, emailable: r.data?.emailable ?? 0 }))
+      .catch(() => setIncomplete(null));
+  }, []);
+
+  // /admin/announcements?audience=incomplete (from the Artisans page) opens with it selected
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('audience') === 'incomplete') pick('incomplete');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const pick = (a: Audience) => {
+    setAudience(a);
+    if (a === 'incomplete') {
+      setTitle((t) => t || INCOMPLETE_TITLE);
+      setBody((b) => b || INCOMPLETE_BODY);
+    }
+  };
+
   const send = async () => {
     if (!title.trim()) { showToast('Title is required.', 'err'); return; }
     if (!body.trim())  { showToast('Message body is required.', 'err'); return; }
+    if (audience === 'incomplete' && !window.confirm(`Send this to ${incomplete?.total ?? 'all'} artisans with incomplete profiles${alsoEmail ? ' and email those with an email address' : ''}?`)) return;
     setSending(true);
     try {
-      await api.post('/api/admin/announce', { title: title.trim(), body: body.trim(), targetRole: audience });
-      showToast('Announcement sent successfully!');
+      await api.post('/api/admin/announce', { title: title.trim(), body: body.trim(), targetRole: audience, sendEmail: audience === 'incomplete' && alsoEmail })
+        .then((r) => { showToast(r.data?.message ?? 'Announcement sent successfully!'); });
       setTitle('');
       setBody('');
       setAudience('all');
@@ -79,6 +107,7 @@ export default function AdminAnnouncementsPage() {
     all:      'bg-primary-container/30 text-primary',
     artisan:  'bg-secondary-container/50 text-on-secondary-container',
     customer: 'bg-tertiary-container/50 text-on-tertiary-container',
+    incomplete: 'bg-amber-100 text-amber-800',
   };
 
   return (
@@ -102,17 +131,27 @@ export default function AdminAnnouncementsPage() {
 
         {/* Audience selector */}
         <p className="text-[13px] font-bold text-on-surface-variant uppercase tracking-wider mb-3">Target Audience</p>
-        <div className="grid grid-cols-3 gap-3 mb-5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
           {AUDIENCES.map(({ value, label, icon, desc }) => (
-            <button key={value} onClick={() => setAudience(value)}
+            <button key={value} onClick={() => pick(value)}
               className={`p-3 rounded-xl border text-left transition-all ${audience === value ? 'border-primary bg-primary-container/20' : 'border-outline-variant/30 hover:bg-surface-container'}`}>
               <span className={`material-symbols-outlined block mb-1.5 ${audience === value ? 'text-primary' : 'text-on-surface-variant'}`}
                 style={{ fontSize: '22px', fontVariationSettings: "'FILL' 1" }}>{icon}</span>
               <p className={`text-[13px] font-bold ${audience === value ? 'text-primary' : 'text-on-surface'}`}>{label}</p>
-              <p className="text-[11px] text-on-surface-variant mt-0.5">{desc}</p>
+              <p className="text-[11px] text-on-surface-variant mt-0.5">{value === 'incomplete' && incomplete ? `${incomplete.total} artisans hidden from customers` : desc}</p>
             </button>
           ))}
         </div>
+
+        {audience === 'incomplete' && (
+          <label className="flex items-start gap-3 mb-5 p-3 rounded-xl bg-amber-50 border border-amber-300/60 cursor-pointer">
+            <input type="checkbox" checked={alsoEmail} onChange={(e) => setAlsoEmail(e.target.checked)} className="mt-1 w-4 h-4 accent-primary" />
+            <span className="text-[13px] text-amber-900">
+              <b>Also email them.</b> Each artisan with an email gets a &quot;finish your profile&quot; email listing exactly what they still need to do
+              {incomplete ? ` (${incomplete.emailable} can be emailed now; anyone reminded in the last 24 hours is skipped).` : '.'}
+            </span>
+          </label>
+        )}
 
         {/* Title */}
         <div className="mb-4">

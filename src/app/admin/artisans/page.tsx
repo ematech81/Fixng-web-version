@@ -24,6 +24,10 @@ interface Artisan {
   stats?: { completedJobs?: number; averageRating?: number };
   profilePhoto?: { url?: string } | string | null;
   joinedAt?: string;
+  // only on the incomplete list
+  missing?: string[];
+  reminderCount?: number;
+  lastReminderAt?: string | null;
 }
 
 export default function AdminArtisansPage() {
@@ -33,6 +37,15 @@ export default function AdminArtisansPage() {
   const [loading,  setLoading]  = useState(true);
   const [search,   setSearch]   = useState('');
   const [filter,   setFilter]   = useState('all');
+  const [info,     setInfo]     = useState<{ withEmail: number; emailable: number } | null>(null);
+  const [emailing, setEmailing] = useState(false);
+  const [notice,   setNotice]   = useState<string | null>(null);
+
+  // Dashboard cards link here with ?filter=incomplete / verified
+  useEffect(() => {
+    const f = new URLSearchParams(window.location.search).get('filter');
+    if (f === 'incomplete' || f === 'verified' || f === 'pro') setFilter(f);
+  }, []);
   const limit = 20;
 
   const load = useCallback(() => {
@@ -42,6 +55,21 @@ export default function AdminArtisansPage() {
     if (filter === 'pro')      params.isPro      = 'true';
     if (filter === 'verified') params.isVerified = 'true';
 
+    if (filter === 'incomplete') {
+      api.get('/api/admin/artisans/incomplete')
+        .then((r) => {
+          const all: Artisan[] = r.data.data ?? [];
+          const q = search.trim().toLowerCase();
+          const rows = q ? all.filter((a) => (a.name ?? '').toLowerCase().includes(q) || (a.phone ?? '').includes(q)) : all;
+          setTotal(rows.length);
+          setArtisans(rows.slice((page - 1) * limit, page * limit));
+          setInfo({ withEmail: r.data.withEmail ?? 0, emailable: r.data.emailable ?? 0 });
+        })
+        .catch(() => { setArtisans([]); setTotal(0); })
+        .finally(() => setLoading(false));
+      return;
+    }
+    setInfo(null);
     api.get('/api/admin/artisans', { params })
       .then((r) => {
         setArtisans(r.data.data ?? r.data.artisans ?? []);
@@ -54,6 +82,17 @@ export default function AdminArtisansPage() {
   useEffect(() => { load(); }, [load]);
 
   const totalPages = Math.ceil(total / limit);
+
+  const emailAll = async () => {
+    if (!window.confirm(`Email ${info?.emailable ?? 0} artisan(s) with incomplete profiles? Each gets a "finish your profile" email listing what is missing.`)) return;
+    setEmailing(true);
+    try {
+      const r = await api.post('/api/admin/artisans/incomplete/email');
+      setNotice(r.data?.message ?? 'Emails are being sent.');
+      load();
+    } catch { setNotice('Could not send the emails. Please try again.'); }
+    finally { setEmailing(false); setTimeout(() => setNotice(null), 6000); }
+  };
 
   const getPhotoUrl = (photo: Artisan['profilePhoto']): string | null => {
     if (!photo) return null;
@@ -99,6 +138,7 @@ export default function AdminArtisansPage() {
           { value: 'all',      label: 'All' },
           { value: 'pro',      label: 'PRO Only' },
           { value: 'verified', label: 'Verified' },
+          { value: 'incomplete', label: 'Incomplete' },
         ].map(({ value, label }) => (
           <button key={value} onClick={() => { setFilter(value); setPage(1); }}
             className={`px-4 py-2.5 rounded-xl text-[13px] font-semibold border transition-all ${filter === value ? 'bg-primary text-on-primary border-primary' : 'bg-white border-outline-variant text-on-surface-variant hover:border-primary/40'}`}>
@@ -106,6 +146,22 @@ export default function AdminArtisansPage() {
           </button>
         ))}
       </div>
+
+      {filter === 'incomplete' && (
+        <div className="mb-6 p-4 rounded-2xl border border-amber-300/60 bg-amber-50">
+          <p className="text-[14px] font-bold text-amber-900">These {total} artisans haven&apos;t finished onboarding, so customers can&apos;t see them.</p>
+          <p className="text-[12px] text-amber-800 mt-0.5">{info ? `${info.withEmail} have an email · ${info.emailable} can be emailed now (not reminded in the last 24 hours).` : ''}</p>
+          <div className="flex gap-2 mt-3 flex-wrap">
+            <Link href="/admin/announcements?audience=incomplete"
+              className="px-4 py-2 rounded-xl bg-primary text-on-primary text-[13px] font-semibold hover:brightness-110">Send notification</Link>
+            <button onClick={emailAll} disabled={emailing || !info?.emailable}
+              className="px-4 py-2 rounded-xl border border-primary text-primary text-[13px] font-semibold hover:bg-primary-container/30 disabled:opacity-50">
+              {emailing ? 'Sending…' : `Email ${info?.emailable ?? 0} now`}
+            </button>
+          </div>
+          {notice && <p className="text-[12px] font-semibold text-amber-900 mt-2">{notice}</p>}
+        </div>
+      )}
 
       {/* List */}
       <div className="bg-white rounded-2xl border border-outline-variant/20 shadow-sm overflow-hidden">
@@ -146,8 +202,17 @@ export default function AdminArtisansPage() {
                         <span className="text-[11px] text-outline capitalize">{a.badgeLevel ?? 'new'}</span>
                       )}
                     </div>
+                    {filter === 'incomplete' && (a.missing?.length ?? 0) > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {a.missing!.map((m) => (
+                          <span key={m} className="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">{m.replace(' (you can skip these two)', '')}</span>
+                        ))}
+                      </div>
+                    )}
                     <div className="flex items-center gap-2 mt-0.5 text-[12px] text-outline flex-wrap">
                       {a.phone && <span>{a.phone}</span>}
+                      {filter === 'incomplete' && <><span>·</span><span>{a.email ? a.email : 'no email'}</span></>}
+                      {filter === 'incomplete' && (a.reminderCount ?? 0) > 0 && <><span>·</span><span>reminded {a.reminderCount}×</span></>}
                       {a.artisanCode && <><span>·</span><span className="font-mono">{a.artisanCode}</span></>}
                       {a.joinedAt && <><span>·</span><span>{formatDate(a.joinedAt)}</span></>}
                     </div>

@@ -6,7 +6,7 @@ import api from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import { JOB_STATUS_MAP } from '@/lib/constants';
 
-interface Stats { totalUsers?: number; totalVerifiedArtisans?: number; totalJobs?: number; activeJobs?: number; pendingVerifications?: number; openComplaints?: number; }
+interface Stats { totalUsers?: number; totalVerifiedArtisans?: number; totalJobs?: number; activeJobs?: number; pendingVerifications?: number; openComplaints?: number; incompleteProfiles?: number; idVerified?: number; }
 interface RecentJob { _id: string; title: string; skill: string; status: string; createdAt: string; customer?: { name: string }; }
 interface RecentUser { _id: string; name: string; role: string; createdAt: string; }
 
@@ -30,7 +30,9 @@ export default function AdminDashboard() {
 
   const statCards = [
     { icon: 'group',          label: 'Total Users',     value: stats?.totalUsers,             href: '/admin/users',        color: 'text-primary',   urgent: false },
-    { icon: 'handyman',       label: 'Verified Artisans', value: stats?.totalVerifiedArtisans, href: '/admin/artisans',    color: 'text-secondary', urgent: false },
+    { icon: 'handyman',       label: 'Live Artisans',   value: stats?.totalVerifiedArtisans,  href: '/admin/artisans',    color: 'text-secondary', urgent: false },
+    { icon: 'verified',       label: 'ID Verified',     value: stats?.idVerified,             href: '/admin/artisans?filter=verified', color: 'text-primary', urgent: false },
+    { icon: 'person_alert',   label: 'Incomplete Profiles', value: stats?.incompleteProfiles, href: '/admin/artisans?filter=incomplete', color: 'text-amber-600', urgent: (stats?.incompleteProfiles ?? 0) > 0 },
     { icon: 'work',           label: 'Total Jobs',      value: stats?.totalJobs,              href: '/admin/jobs',         color: 'text-tertiary',  urgent: false },
     { icon: 'pending',        label: 'Active Jobs',     value: stats?.activeJobs,             href: '/admin/jobs',         color: 'text-outline',   urgent: false },
     { icon: 'verified_user',  label: 'Pending Reviews', value: stats?.pendingVerifications,   href: '/admin/verification', color: 'text-primary',   urgent: (stats?.pendingVerifications ?? 0) > 0 },
@@ -43,7 +45,7 @@ export default function AdminDashboard() {
       <p className="text-[14px] text-on-surface-variant mb-8">Platform overview and key metrics</p>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         {statCards.map(({ icon, label, value, href, color, urgent }) => (
           <Link key={label} href={href}
             className={`bg-white rounded-2xl p-5 border shadow-sm hover:shadow-md transition-all relative overflow-hidden ${urgent ? 'border-error/40 hover:border-error/60' : 'border-outline-variant/20 hover:border-primary/20'}`}>
@@ -51,7 +53,7 @@ export default function AdminDashboard() {
             <span className={`material-symbols-outlined ${color} mb-2 block`} style={{ fontSize: '28px', fontVariationSettings: "'FILL' 1" }}>{icon}</span>
             <p className="text-[26px] font-black text-on-surface">{loading ? '—' : (value ?? '—')}</p>
             <p className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider mt-0.5">{label}</p>
-            {urgent && <p className="text-[10px] font-bold text-error mt-1">ACTION REQUIRED</p>}
+            {urgent && <p className="text-[10px] font-bold text-error mt-1">{label === 'Incomplete Profiles' ? 'HIDDEN FROM CUSTOMERS' : 'ACTION REQUIRED'}</p>}
           </Link>
         ))}
       </div>
