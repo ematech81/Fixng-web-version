@@ -147,7 +147,7 @@ function SearchInner() {
 
         {/* ── Sticky Filter Bar ────────────────────────────────────────────── */}
         {/* Sticky only on md+; on phones it scrolls away with the page */}
-        <section className="md:sticky md:top-16 md:z-40 bg-surface border-b border-outline-variant px-4 md:px-12 py-3 md:py-4">
+        <section className="md:sticky md:top-[calc(4rem+var(--app-bar,0px))] md:z-40 bg-surface border-b border-outline-variant px-4 md:px-12 py-3 md:py-4">
           <form onSubmit={handleSearch} className="max-w-screen-xl mx-auto flex flex-wrap items-center gap-2 md:gap-3">
 
             {/* Search text */}

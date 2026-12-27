@@ -4,6 +4,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { SocketProvider } from '@/context/SocketContext';
 import NextTopLoader from 'nextjs-toploader';
 import MetaPixel from '@/components/MetaPixel';
+import AppDownloadBar from '@/components/shared/AppDownloadBar';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.fixng.com.ng'),
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="bg-background text-on-surface overflow-x-hidden">
         <NextTopLoader color="#2563EB" height={3} showSpinner={false} />
+        <AppDownloadBar />
         <MetaPixel />
         <AuthProvider>
           <SocketProvider>

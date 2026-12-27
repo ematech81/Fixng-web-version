@@ -139,7 +139,7 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-surface flex flex-col">
 
       {/* ── Navbar ────────────────────────────────────────────────────── */}
-      <nav className="fixed top-0 w-full z-50 flex justify-between items-center px-4 md:px-12 h-16 bg-surface shadow-sm">
+      <nav className="fixed top-[var(--app-bar,0px)] w-full z-50 flex justify-between items-center px-4 md:px-12 h-16 bg-surface shadow-sm">
         <Link href="/" className="text-[20px] font-extrabold text-primary">FixNG</Link>
         <div className="flex items-center gap-4">
           <span className="hidden md:block text-[14px] text-on-surface-variant">Already have an account?</span>

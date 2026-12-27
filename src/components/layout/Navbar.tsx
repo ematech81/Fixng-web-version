@@ -24,7 +24,7 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 w-full z-50 flex justify-between items-center px-4 md:px-12 h-16 bg-surface transition-shadow duration-300 ${
+      className={`fixed top-[var(--app-bar,0px)] w-full z-50 flex justify-between items-center px-4 md:px-12 h-16 bg-surface transition-shadow duration-300 ${
         scrolled ? 'shadow-md' : 'shadow-sm'
       }`}
     >

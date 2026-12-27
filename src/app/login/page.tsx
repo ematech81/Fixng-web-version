@@ -125,7 +125,7 @@ function LoginInner() {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
 
       {/* ── Header ──────────────────────────────────────────────────── */}
-      <header className="fixed top-0 w-full z-50 flex justify-between items-center px-4 md:px-12 h-16 bg-surface shadow-sm">
+      <header className="fixed top-[var(--app-bar,0px)] w-full z-50 flex justify-between items-center px-4 md:px-12 h-16 bg-surface shadow-sm">
         <Link href="/" className="text-[20px] font-extrabold text-primary">FixNG</Link>
         <div className="hidden md:flex gap-8">
           <Link href="/search"   className="text-[14px] text-on-surface-variant hover:text-primary transition-colors">Find Artisans</Link>
