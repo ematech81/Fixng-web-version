@@ -8,7 +8,6 @@ import { useAuth } from '@/context/AuthContext';
 import { getInitials } from '@/lib/utils';
 import api from '@/lib/api';
 import MobileMenu from '@/components/layout/MobileMenu';
-import AppDownloadPill from '@/components/shared/AppDownloadPill';
 
 // Brand gradient for the top header; white icons/text sit on it
 // Darker gold than the banner's #FFD700 so it stays readable on the light sidebar
@@ -115,7 +114,6 @@ export default function ArtisanLayout({ children }: { children: React.ReactNode 
               )}
             </div>
           </Link>
-          <AppDownloadPill compact tone="light" />
           <MobileMenu variant="artisan" tone="light" />
         </div>
       </header>

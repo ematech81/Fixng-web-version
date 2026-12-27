@@ -7,7 +7,6 @@ import { useAuth } from '@/context/AuthContext';
 import api from '@/lib/api';
 import { trackEvent } from '@/lib/metaPixel';
 import { isValidEmail, suggestEmailFix } from '@/lib/email';
-import AppDownloadPill from '@/components/shared/AppDownloadPill';
 
 type Role = 'customer' | 'artisan' | '';
 
@@ -142,8 +141,7 @@ export default function RegisterPage() {
       {/* ── Navbar ────────────────────────────────────────────────────── */}
       <nav className="fixed top-[var(--app-bar,0px)] w-full z-50 flex justify-between items-center px-4 md:px-12 h-16 bg-surface shadow-sm">
         <Link href="/" className="text-[20px] font-extrabold text-primary">FixNG</Link>
-        <div className="flex items-center gap-3 md:gap-4">
-          <AppDownloadPill />
+        <div className="flex items-center gap-4">
           <span className="hidden md:block text-[14px] text-on-surface-variant">Already have an account?</span>
           <Link href="/login" className="text-[14px] font-bold text-primary hover:underline transition-all">Login</Link>
         </div>

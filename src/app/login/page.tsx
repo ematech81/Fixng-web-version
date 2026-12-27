@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/lib/api';
-import AppDownloadPill from '@/components/shared/AppDownloadPill';
 
 function LoginInner() {
   const router       = useRouter();
@@ -132,8 +131,7 @@ function LoginInner() {
           <Link href="/search"   className="text-[14px] text-on-surface-variant hover:text-primary transition-colors">Find Artisans</Link>
           <Link href="/register" className="text-[14px] text-on-surface-variant hover:text-primary transition-colors">Join as Pro</Link>
         </div>
-        <div className="flex items-center gap-2 md:gap-3">
-          <AppDownloadPill />
+        <div className="flex items-center gap-3">
           <Link href="/login"    className="text-[14px] font-bold text-primary px-4 py-1.5 rounded-lg hover:bg-surface-container transition-colors">Login</Link>
           <Link href="/register" className="text-[14px] font-bold bg-primary text-on-primary px-5 py-1.5 rounded-lg shadow-sm active:scale-95 transition-all">Register</Link>
         </div>

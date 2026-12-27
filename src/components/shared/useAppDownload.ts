@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 /**
- * Shared rules for the "Get the FixNG app" link (desktop strip + mobile header button).
+ * Shared rules for the "Get the FixNG app" link (the full-width strip at the top).
  *
  * HIDDEN BY DEFAULT. It shows only when:
  *   1. NEXT_PUBLIC_SHOW_APP_BANNER=true   (set on Vercel when the app is published — everyone sees it)

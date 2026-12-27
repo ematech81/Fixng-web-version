@@ -8,7 +8,6 @@ import { useAuth } from '@/context/AuthContext';
 import { getInitials } from '@/lib/utils';
 import api from '@/lib/api';
 import MobileMenu from '@/components/layout/MobileMenu';
-import AppDownloadPill from '@/components/shared/AppDownloadPill';
 
 // Brand gradient for the top header; white icons/text sit on it
 const HEADER_BG = 'linear-gradient(135deg,#1E3A8A 0%,#2563EB 55%,#4F46E5 100%)';
@@ -117,7 +116,6 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
               )}
             </div>
           </Link>
-          <AppDownloadPill compact tone="light" />
           <MobileMenu variant="customer" tone="light" />
         </div>
       </header>
