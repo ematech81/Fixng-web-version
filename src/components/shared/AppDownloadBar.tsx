@@ -33,15 +33,15 @@ export default function AppDownloadBar() {
   if (!visible) return null;
 
   return (
-    <div className="flex relative z-[60] h-10 items-center justify-center gap-2 sm:gap-3 pl-3 pr-10 text-white text-[13px] font-semibold"
-      style={{ background: 'linear-gradient(90deg,#1E3A8A,#2563EB,#4F46E5)' }}>
+    <div className="flex relative z-[60] h-10 items-center justify-center gap-2 sm:gap-3 pl-3 pr-10 text-[#3B2A00] text-[13px] font-bold"
+      style={{ background: 'linear-gradient(90deg,#F5B700,#FFD700,#F5B700)' }}>
       <span className="material-symbols-outlined" style={{ fontSize: '18px', fontVariationSettings: "'FILL' 1" }}>android</span>
       <span className="truncate">Get the FixNG app{preview ? ' (preview)' : ''}</span>
       <a href={url} target="_blank" rel="noopener noreferrer"
-        className="flex-shrink-0 bg-white text-[#1E3A8A] rounded-full px-3 py-1 text-[12px] font-extrabold hover:bg-blue-50 transition-colors">
+        className="flex-shrink-0 bg-[#1E3A8A] text-white rounded-full px-3 py-1 text-[12px] font-extrabold hover:bg-[#1E40AF] transition-colors">
         <span className="sm:hidden">Install</span><span className="hidden sm:inline">Get it on Google Play</span>
       </a>
-      <button onClick={dismiss} aria-label="Close" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full hover:bg-white/15">
+      <button onClick={dismiss} aria-label="Close" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full hover:bg-black/10">
         <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>close</span>
       </button>
     </div>
