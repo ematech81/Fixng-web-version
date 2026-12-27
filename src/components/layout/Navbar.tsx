@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import MobileMenu from '@/components/layout/MobileMenu';
+import AppDownloadPill from '@/components/shared/AppDownloadPill';
 
 export default function Navbar() {
   const { user, artisanProfile } = useAuth();
@@ -55,7 +56,8 @@ export default function Navbar() {
       </div>
 
       {/* CTA buttons */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 md:gap-4">
+        <AppDownloadPill />
         {user && dashboardHref ? (
           <Link
             href={dashboardHref}
