@@ -27,6 +27,8 @@ export default function AdminUsersPage() {
   const [loading, setLoading] = useState(true);
   const [search,  setSearch]  = useState('');
   const [role,    setRole]    = useState('all');
+  const [counts,  setCounts]  = useState<Record<string, number>>({});
+  const [loadingMore, setLoadingMore] = useState(false);
   const limit = 25;
 
   const [acting, setActing] = useState<string | null>(null);
@@ -42,24 +44,31 @@ export default function AdminUsersPage() {
     setTimeout(() => setToast(null), 3500);
   };
 
-  const load = useCallback(() => {
-    setLoading(true);
-    const params: Record<string, string> = { page: String(page), limit: String(limit) };
+  // Fetches pages 1..upTo in one request so "Load more" keeps what is already on screen
+  const fetchUsers = useCallback((upTo: number, more = false) => {
+    if (more) setLoadingMore(true); else setLoading(true);
+    const params: Record<string, string> = { page: more ? String(upTo) : '1', limit: String(more ? limit : limit * upTo) };
     if (search) params.search = search;
     if (role !== 'all') params.role = role;
 
     api.get('/api/admin/users', { params })
       .then((r) => {
-        setUsers(r.data.data ?? r.data.users ?? []);
-        setTotal(r.data.total ?? 0);
+        const rows: User[] = r.data.data ?? r.data.users ?? [];
+        setUsers((prev) => (more ? [...prev, ...rows.filter((x) => !prev.some((p) => p._id === x._id))] : rows));
+        setTotal(r.data.total ?? r.data.pagination?.total ?? 0);
+        if (r.data.counts) setCounts(r.data.counts);
       })
-      .catch(() => { setUsers([]); setTotal(0); })
-      .finally(() => setLoading(false));
-  }, [page, search, role]);
+      .catch(() => { if (!more) { setUsers([]); setTotal(0); } })
+      .finally(() => { setLoading(false); setLoadingMore(false); });
+  }, [search, role]);
 
-  useEffect(() => { load(); }, [load]);
+  // Filter or search changed -> start again from page 1
+  useEffect(() => { setPage(1); fetchUsers(1); }, [fetchUsers]);
 
-  const totalPages = Math.ceil(total / limit);
+  // After an admin action: refresh everything currently shown
+  const load = useCallback(() => fetchUsers(page), [fetchUsers, page]);
+
+  const loadMore = () => { const next = page + 1; setPage(next); fetchUsers(next, true); };
 
   // Generic user action (toggle-active, unsuspend-customer, grant-pro, revoke-pro)
   const doUserAction = async (userId: string, endpoint: string, body: Record<string, unknown> = {}) => {
@@ -149,7 +158,9 @@ export default function AdminUsersPage() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-[28px] font-black text-on-surface">Users</h1>
-          <p className="text-[14px] text-on-surface-variant">{total} registered users</p>
+          <p className="text-[14px] text-on-surface-variant">
+            {loading ? 'Loading…' : search ? `${total} match${total === 1 ? '' : 'es'} for “${search}”` : `${total} registered ${role === 'all' ? 'users' : role === 'admin' ? (total === 1 ? 'admin' : 'admins') : `${role}s`}`}
+          </p>
         </div>
       </div>
 
@@ -157,13 +168,13 @@ export default function AdminUsersPage() {
       <div className="flex gap-3 mb-6 flex-wrap">
         <div className="flex-1 min-w-[200px] relative">
           <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" style={{ fontSize: '18px' }}>search</span>
-          <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search by name or phone…"
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or phone…"
             className="w-full pl-9 pr-4 py-2.5 bg-white border border-outline-variant rounded-xl text-[14px] outline-none focus:ring-2 focus:ring-primary/30" />
         </div>
         {['all', 'customer', 'artisan', 'admin'].map((r) => (
-          <button key={r} onClick={() => { setRole(r); setPage(1); }}
+          <button key={r} onClick={() => setRole(r)}
             className={`px-4 py-2.5 rounded-xl text-[13px] font-semibold border transition-all capitalize ${role === r ? 'bg-primary text-on-primary border-primary' : 'bg-white border-outline-variant text-on-surface-variant hover:border-primary/40'}`}>
-            {r === 'all' ? 'All Roles' : r}
+            {r === 'all' ? 'All Roles' : r}{counts[r] != null && <span className={`ml-1.5 text-[11px] ${role === r ? 'opacity-80' : 'text-outline'}`}>{counts[r]}</span>}
           </button>
         ))}
       </div>
@@ -283,15 +294,16 @@ export default function AdminUsersPage() {
         )}
       </div>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-6">
-          <p className="text-[13px] text-on-surface-variant">Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of {total}</p>
-          <div className="flex gap-2">
-            <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
-              className="px-4 py-2 rounded-xl border border-outline-variant text-[13px] font-medium disabled:opacity-40 hover:bg-surface-container transition-all">Prev</button>
-            <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page >= totalPages}
-              className="px-4 py-2 rounded-xl border border-outline-variant text-[13px] font-medium disabled:opacity-40 hover:bg-surface-container transition-all">Next</button>
-          </div>
+      {!loading && users.length > 0 && (
+        <div className="flex flex-col items-center gap-2 mt-6">
+          <p className="text-[13px] text-on-surface-variant">Showing {users.length} of {total}</p>
+          {users.length < total && (
+            <button onClick={loadMore} disabled={loadingMore}
+              className="px-8 py-3 rounded-2xl bg-primary text-on-primary text-[14px] font-bold hover:brightness-110 transition-all disabled:opacity-60 flex items-center gap-2">
+              {loadingMore && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+              {loadingMore ? 'Loading…' : `Load more (${total - users.length} left)`}
+            </button>
+          )}
         </div>
       )}
     </div>
