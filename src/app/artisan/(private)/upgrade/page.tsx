@@ -71,6 +71,17 @@ export default function ArtisanUpgradePage() {
   // Always show the latest ID status here (an admin may have approved it since this tab loaded)
   useEffect(() => { refreshMe(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Coming back from the payment page with the browser/phone Back button restores this page exactly as it was
+  // left (button still saying "Redirecting to payment…"). Reset it whenever the page is shown again.
+  useEffect(() => {
+    const reset = () => { setSubscribing(false); };
+    const onPageShow = (e: PageTransitionEvent) => { if (e.persisted) reset(); };
+    const onVisible = () => { if (document.visibilityState === 'visible') reset(); };
+    window.addEventListener('pageshow', onPageShow);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { window.removeEventListener('pageshow', onPageShow); document.removeEventListener('visibilitychange', onVisible); };
+  }, []);
+
   const handleSubscribe = async () => {
     setSubscribing(true);
     setError(null);
