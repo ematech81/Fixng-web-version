@@ -148,10 +148,10 @@ function SearchInner() {
         {/* ── Sticky Filter Bar ────────────────────────────────────────────── */}
         {/* Sticky only on md+; on phones it scrolls away with the page */}
         <section className="md:sticky md:top-[calc(4rem+var(--app-bar,0px))] md:z-40 bg-surface border-b border-outline-variant px-4 md:px-12 py-3 md:py-4">
-          <form onSubmit={handleSearch} className="max-w-screen-xl mx-auto flex flex-wrap items-center gap-2 md:gap-3">
+          <form onSubmit={handleSearch} className="max-w-screen-xl mx-auto grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center md:gap-3">
 
             {/* Search text */}
-            <div className="relative flex-grow min-w-[180px]">
+            <div className="relative col-span-2 md:col-span-1 md:flex-grow md:min-w-[180px]">
               <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline" style={{ fontSize: '18px' }}>search</span>
               <input
                 type="text"
@@ -164,21 +164,21 @@ function SearchInner() {
 
             {/* Skill */}
             <select value={skill} onChange={(e) => setSkill(e.target.value)}
-              className="w-full md:w-auto bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 md:py-2.5 text-[14px] text-on-surface-variant focus:ring-2 focus:ring-primary outline-none">
+              className="col-span-2 md:col-span-1 w-full md:w-auto bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 md:py-2.5 text-[14px] text-on-surface-variant focus:ring-2 focus:ring-primary outline-none">
               <option value="">All Skills</option>
               {SKILLS.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
 
             {/* State */}
             <select value={state} onChange={(e) => setState(e.target.value)}
-              className="flex-1 min-w-0 md:flex-none bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 md:py-2.5 text-[14px] text-on-surface-variant focus:ring-2 focus:ring-primary outline-none">
+              className="w-full min-w-0 md:w-auto bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 md:py-2.5 text-[14px] text-on-surface-variant focus:ring-2 focus:ring-primary outline-none">
               <option value="">All States</option>
               {NIGERIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
 
             {/* Rating */}
             <select value={minRating} onChange={(e) => setMinRating(e.target.value)}
-              className="flex-1 min-w-0 md:flex-none bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 md:py-2.5 text-[14px] text-on-surface-variant focus:ring-2 focus:ring-primary outline-none">
+              className="w-full min-w-0 md:w-auto bg-surface-container-low border border-outline-variant rounded-xl px-3 py-2 md:py-2.5 text-[14px] text-on-surface-variant focus:ring-2 focus:ring-primary outline-none">
               <option value="0">Any Rating</option>
               <option value="4">4.0+</option>
               <option value="4.5">4.5+</option>
@@ -186,13 +186,13 @@ function SearchInner() {
 
             {/* Trusted toggle */}
             <button type="button" onClick={() => setTrustedOnly((t) => !t)}
-              className={`flex-1 md:flex-none justify-center flex items-center gap-1.5 px-3 md:px-4 py-2 md:py-2.5 rounded-xl text-[14px] font-semibold border transition-all ${trustedOnly ? 'bg-secondary-container text-on-secondary-container border-secondary-container' : 'bg-surface-container-low border-outline-variant text-on-surface-variant'}`}>
+              className={`w-full md:w-auto whitespace-nowrap justify-center flex items-center gap-1.5 px-3 md:px-4 py-2 md:py-2.5 rounded-xl text-[14px] font-semibold border transition-all ${trustedOnly ? 'bg-secondary-container text-on-secondary-container border-secondary-container' : 'bg-surface-container-low border-outline-variant text-on-surface-variant'}`}>
               <span className="material-symbols-outlined" style={{ fontSize: '16px', fontVariationSettings: trustedOnly ? "'FILL' 1" : "'FILL' 0" }}>verified</span>
               Verified Only
             </button>
 
             <button type="submit"
-              className="flex-1 md:flex-none bg-primary text-on-primary px-6 py-2 md:py-2.5 rounded-xl text-[14px] font-bold hover:brightness-110 active:scale-95 transition-all">
+              className="w-full md:w-auto bg-primary text-on-primary px-6 py-2 md:py-2.5 rounded-xl text-[14px] font-bold hover:brightness-110 active:scale-95 transition-all">
               Search
             </button>
           </form>
