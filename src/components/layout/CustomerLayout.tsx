@@ -128,7 +128,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
           {/* Collapse toggle */}
           <button
             onClick={toggleCollapse}
-            className="flex items-center justify-center h-10 mt-3 mx-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-primary transition-all"
+            className="flex flex-shrink-0 items-center justify-center h-10 mt-3 mx-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-primary transition-all"
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
@@ -136,7 +136,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
             </span>
           </button>
 
-          <nav className="flex flex-col gap-1 flex-1 px-2 py-4">
+          <nav className="flex flex-col gap-1 flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2 py-4 [scrollbar-width:thin]">
             {sidebarNav.map(({ href, icon, label }) => {
               const active = href === '/search'
                 ? pathname === '/search'
@@ -159,7 +159,7 @@ export default function CustomerLayout({ children }: { children: React.ReactNode
             })}
           </nav>
 
-          <div className="px-2 pb-4 flex flex-col gap-1">
+          <div className="px-2 pb-4 pt-1 flex flex-col gap-1 flex-shrink-0 border-t border-outline-variant/20">
             {artisanProfile ? (
               /* Already an artisan — link back to artisan dashboard */
               <Link href="/artisan/dashboard"
