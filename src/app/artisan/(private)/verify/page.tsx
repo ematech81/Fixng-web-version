@@ -44,7 +44,8 @@ export default function VerifyAccountPage() {
     setFile(f);
   };
 
-  const showForm = (idStatus === 'none' || idStatus === 'rejected' || (idStatus === 'pending' && !done)) && !done;
+  // No form while an ID is under review or approved: nothing can be uploaded or resubmitted until it is rejected
+  const showForm = (idStatus === 'none' || idStatus === 'rejected') && !done;
 
   return (
     <div className="py-8 px-4 md:px-8 max-w-xl mx-auto">
@@ -78,7 +79,6 @@ export default function VerifyAccountPage() {
 
       {showForm && (
         <div className="bg-white rounded-2xl border border-outline-variant/20 shadow-sm p-5 space-y-4">
-          {idStatus === 'pending' && <p className="text-[12px] text-on-surface-variant">Uploaded the wrong file? Upload again to replace it.</p>}
           <div>
             <label className="block text-[13px] font-semibold text-on-surface mb-1.5">ID type</label>
             <select value={idType} onChange={(e) => setIdType(e.target.value)}
