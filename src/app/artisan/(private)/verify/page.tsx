@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/lib/api';
@@ -11,7 +11,8 @@ const MAX_MB = 10;
 
 export default function VerifyAccountPage() {
   const { refreshMe } = useAuth();
-  const { idStatus, idRejectionReason, isPro } = useArtisanAccountState();
+  const { loaded, idStatus, idRejectionReason, isPro } = useArtisanAccountState();
+  useEffect(() => { refreshMe(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [idType, setIdType] = useState('');
   const [file,   setFile]   = useState<File | null>(null);
@@ -45,7 +46,7 @@ export default function VerifyAccountPage() {
   };
 
   // No form while an ID is under review or approved: nothing can be uploaded or resubmitted until it is rejected
-  const showForm = (idStatus === 'none' || idStatus === 'rejected') && !done;
+  const showForm = loaded && (idStatus === 'none' || idStatus === 'rejected') && !done;
 
   return (
     <div className="py-8 px-4 md:px-8 max-w-xl mx-auto">

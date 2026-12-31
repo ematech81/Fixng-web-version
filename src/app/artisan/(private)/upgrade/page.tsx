@@ -49,6 +49,7 @@ export default function ArtisanUpgradePage() {
   // Pro needs an approved ID (not just a live profile)
   const isVerified       = ap?.verificationStatus === 'verified' && ap?.idStatus === 'approved';
   const idStatus         = ap?.idStatus ?? 'none';
+  const profileLoaded    = !!ap;   // until the profile arrives we can't tell whether the ID is approved
 
   const [subData,    setSubData]    = useState<SubData | null | undefined>(undefined); // undefined = still loading
   const [cycle,      setCycle]      = useState<Cycle>('yearly');
@@ -67,6 +68,8 @@ export default function ArtisanUpgradePage() {
   }, []);
 
   useEffect(() => { loadSub(); }, [loadSub]);
+  // Always show the latest ID status here (an admin may have approved it since this tab loaded)
+  useEffect(() => { refreshMe(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSubscribe = async () => {
     setSubscribing(true);
@@ -242,7 +245,9 @@ export default function ArtisanUpgradePage() {
       )}
 
       {/* ── Verification gate or Subscribe / Renew button ── */}
-      {!isVerified ? (
+      {!profileLoaded ? (
+        <div className="h-32 rounded-2xl skeleton" />
+      ) : !isVerified ? (
         <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5 text-center">
           <div className="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3" style={{ background: '#fef3c7' }}>
             <span className="material-symbols-outlined" style={{ fontSize: '26px', color: '#b45309', fontVariationSettings: "'FILL' 1" }}>pending</span>

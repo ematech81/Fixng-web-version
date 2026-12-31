@@ -85,6 +85,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = (token: string, user: User) => {
     saveSession(token, user as unknown as Record<string, unknown>);
     setState((s) => ({ ...s, token, user }));
+    // Load the artisan profile (ID status, Pro, badge) right away — the login response only carries the user
+    refreshMe();
   };
 
   const logout = async () => {
@@ -106,6 +108,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }));
     } catch { /* handled by interceptor */ }
   };
+
+  // Pick up changes made elsewhere (e.g. an admin approving the ID) when the user comes back to this tab/app
+  useEffect(() => {
+    let last = 0;
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || !getToken()) return;
+      if (Date.now() - last < 15_000) return;   // at most once every 15 s
+      last = Date.now();
+      refreshMe();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => { document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('focus', onVisible); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <AuthContext.Provider value={{ ...state, login, logout, refreshMe }}>
